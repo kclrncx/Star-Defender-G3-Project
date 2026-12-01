@@ -1,78 +1,95 @@
 #include <raylib.h>
 #include <raymath.h>
-#include "./src/enemyManager/enemyManager.h"
-#include "./src/bulletManager/bulletManager.h"
 
-    #define WIDTH 1280
-    #define HEIGHT 720
-    #define PLYR_POS_X 380
-    #define PLYR_POS_Y 700
-    #define FPS 60
-    #define PLYR_SPEED 300.0f
+#include "src/bulletManager/bulletManager.h"
+#include "src/enemyManager/enemyManager.h"
+#include "src/gameSystem/gameSystem.h"
 
-int main(){
+#define WINDOW_WIDTH 1280
+#define WINDOW_HEIGHT 720
+#define TARGET_FPS 60
+#define PLAYER_SPEED 300.0f
 
-            SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-            InitWindow(WIDTH, HEIGHT, "Star Shooter"); //Window nato
-            SetWindowMinSize(320, 240); //Minsize og Maxsize
-            SetTargetFPS(FPS); //target FPS
-            float player_X = WIDTH / 2.0f; //Player pos-x
-            float player_Y = HEIGHT - 2.0f * 15.0f; //Player pos-y
-            float shootTimer = 0.0f;
-            const float shootInterval = 0.25f;
-            int previousWidth = WIDTH;
-            int previousHeight = HEIGHT;
-            float enemySpawnTimer = 0.0f; //Enemy spawn timer
-            const float enemySpawnInterval = 1.5f; //Spanwn interval
-            bool gameOver = false;
+int main(void) {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Star Defender");
+    SetWindowMinSize(320, 240);
+    SetTargetFPS(TARGET_FPS);
 
-    while(!WindowShouldClose()){
+    GameState game = {0};
+    gameSystemInit(&game);
+
+    float playerX = WINDOW_WIDTH / 2.0f;
+    float playerY = WINDOW_HEIGHT - 30.0f;
+    float shootTimer = 0.0f;
+    const float shootInterval = 0.25f;
+    int previousWidth = WINDOW_WIDTH;
+    int previousHeight = WINDOW_HEIGHT;
+
+    while (!WindowShouldClose()) {
         int screenWidth = GetScreenWidth();
         int screenHeight = GetScreenHeight();
-        float scaleX = (float)screenWidth / previousWidth;
-        float scaleY = (float)screenHeight / previousHeight;
-        player_X *= scaleX;
-        player_Y *= scaleY;
+        float deltaTime = GetFrameTime();
+
+        // Preserve the player's relative position when the window is resized.
+        playerX *= (float)screenWidth / previousWidth;
+        playerY *= (float)screenHeight / previousHeight;
         previousWidth = screenWidth;
         previousHeight = screenHeight;
 
-        float radius = Clamp((float)screenHeight / HEIGHT * 15.0f, 10.0f, 24.0f);
-        float deltaTime = GetFrameTime();
+        float playerRadius = Clamp(
+            (float)screenHeight / WINDOW_HEIGHT * 15.0f,
+            10.0f,
+            24.0f
+        );
 
-            autoFire(&shootTimer, shootInterval, deltaTime, player_X, player_Y, radius);
+        bool canRestart = game.phase == GAME_OVER ||
+                          game.phase == GAME_COMPLETE;
+        if (canRestart && IsKeyPressed(KEY_R)) {
+            freeEnemies();
+            freeBullets();
+            gameSystemStartRun(&game);
+            playerX = screenWidth / 2.0f;
+            playerY = screenHeight - 2.0f * playerRadius;
+            shootTimer = 0.0f;
+        }
+
+        if (game.phase == GAME_PLAYING) {
+            autoFire(&shootTimer, shootInterval, deltaTime,
+                     playerX, playerY, playerRadius);
             updateBullets(deltaTime);
-            spawner(&enemySpawnTimer, enemySpawnInterval, deltaTime, screenWidth);
-            checkIfGameOver(deltaTime, screenWidth, screenHeight, player_X, player_Y, radius, &gameOver);
 
-        float speed = PLYR_SPEED * ((float)screenHeight / HEIGHT);
-        if(IsKeyDown(KEY_W)){
-            player_Y -= speed * deltaTime;
-        }
-        if(IsKeyDown(KEY_S)){
-            player_Y += speed * deltaTime;
-        }
-        if(IsKeyDown(KEY_A)){
-            player_X -= speed * deltaTime;
-        }
-        if(IsKeyDown(KEY_D)){
-            player_X += speed * deltaTime;
+            float playerSpeed = PLAYER_SPEED *
+                                ((float)screenHeight / WINDOW_HEIGHT);
+            if (IsKeyDown(KEY_W)) playerY -= playerSpeed * deltaTime;
+            if (IsKeyDown(KEY_S)) playerY += playerSpeed * deltaTime;
+            if (IsKeyDown(KEY_A)) playerX -= playerSpeed * deltaTime;
+            if (IsKeyDown(KEY_D)) playerX += playerSpeed * deltaTime;
+
+            playerX = Clamp(playerX, playerRadius,
+                            screenWidth - playerRadius);
+            playerY = Clamp(playerY, playerRadius,
+                            screenHeight - playerRadius);
+
         }
 
-        // Keep the full player circle inside the current window.
-        player_X = Clamp(player_X, radius, screenWidth - radius);
-        player_Y = Clamp(player_Y, radius, screenHeight - radius);
+        // Also update the level-clear countdown while gameplay is paused.
+        gameSystemUpdate(&game, deltaTime, screenWidth, screenHeight,
+                         playerX, playerY, playerRadius);
 
         BeginDrawing();
             ClearBackground(BLACK);
             drawBullets();
             drawEnemies();
-            DrawCircle((int)player_X, (int)player_Y, (int)radius, WHITE);
-            if(gameOver) {
-                DrawText("GAME OVER", 520, 330, 40, RED);
-            }
+            drawCoins();
+            DrawCircle((int)playerX, (int)playerY,
+                       (int)playerRadius, WHITE);
+            gameSystemDrawHUD(&game);
         EndDrawing();
     }
 
-    freeEnemies(); CloseWindow(); freeBullets(); freeEnemies();
-return 0;
+    freeEnemies();
+    freeBullets();
+    CloseWindow();
+    return 0;
 }

@@ -1,0 +1,3 @@
+/home/klrncx/Documents/C/Star-Defender-G3-Project/build/CMakeFiles/StarShooter.dir
+/home/klrncx/Documents/C/Star-Defender-G3-Project/build/CMakeFiles/edit_cache.dir
+/home/klrncx/Documents/C/Star-Defender-G3-Project/build/CMakeFiles/rebuild_cache.dir

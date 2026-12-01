@@ -9,14 +9,21 @@ typedef enum EnemyType {
     ENEMY_ZIGZAG
 } EnemyType;
 
-void spawner(float *spawnTimer, float spawnInterval,
-             float deltaTime, int screenWidth);
+typedef enum EnemyMovement {
+    ENEMY_NORMAL,
+    ENEMY_HOVER,
+    ENEMY_PASSBY
+} EnemyMovement;
+
+void spawnRandomEnemy(int screenWidth, int screenHeight);
 
 bool updateEnemies(float deltaTime, int screenWidth, int screenHeight,
-                   float playerX, float playerY, float playerRadius);
-void checkIfGameOver(float deltaTime, int screenWidth, int screenHeight, float player_X, float player_Y, float radius, bool *gameOver);
+                   float playerX, float playerY, float playerRadius,
+                   int *score, int *enemiesKilled, int *coinsCollected);
+int getActiveEnemyCount(void);
 
 void drawEnemies(void);
+void drawCoins(void);
 void freeEnemies(void);
 
 #endif

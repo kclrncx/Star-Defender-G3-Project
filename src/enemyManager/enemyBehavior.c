@@ -6,8 +6,16 @@
 #include <raylib.h>
 #include <raymath.h>
 
+#define HOVER_DISTANCE 60.0f
+#define HOVER_SPEED 3.0f
+#define MAX_COIN_DROPS 64
+#define COIN_DROP_CHANCE 35
+#define COIN_RADIUS 8.0f
+#define COIN_FALL_SPEED 90.0f
+
 typedef struct Enemy {
     EnemyType type;
+    EnemyMovement movement;
     float x;
     float y;
     float startX;
@@ -16,6 +24,10 @@ typedef struct Enemy {
     float speed;
     float age;
     float fireTimer;
+    int direction;
+    int health;
+    int maxHealth;
+    int points;
     struct Enemy *next;
 } Enemy;
 
@@ -28,8 +40,26 @@ typedef struct EnemyProjectile {
     struct EnemyProjectile *next;
 } EnemyProjectile;
 
+typedef struct Coin {
+    float x;
+    float y;
+    bool active;
+} Coin;
+
 static Enemy *enemies = NULL;
 static EnemyProjectile *enemyProjectiles = NULL;
+static Coin coinDrops[MAX_COIN_DROPS] = {0};
+
+static void spawnCoin(float x, float y) {
+    for (int i = 0; i < MAX_COIN_DROPS; i++) {
+        if (!coinDrops[i].active) {
+            coinDrops[i].x = x;
+            coinDrops[i].y = y;
+            coinDrops[i].active = true;
+            return;
+        }
+    }
+}
 
 static void addEnemyProjectile(float x, float y,
                                float playerX, float playerY) {
@@ -50,40 +80,64 @@ static void addEnemyProjectile(float x, float y,
     enemyProjectiles = projectile;
 }
 
-static void spawnEnemy(EnemyType type, int screenWidth) {
+static void spawnEnemy(EnemyType type, int screenWidth, int screenHeight) {
     Enemy *enemy = malloc(sizeof *enemy);
     if (enemy == NULL) return;
 
     enemy->type = type;
+    enemy->movement = (EnemyMovement)GetRandomValue(0, 2);
     enemy->age = 0.0f;
     enemy->fireTimer = 0.0f;
-    enemy->y = -25.0f;
-    enemy->hoverY = 120.0f;
+    enemy->direction = 1;
 
-    // Set each enemy type's size and falling speed.
+    // Enemy type controls size, speed, health, and score value.
     switch (type) {
         case ENEMY_FAST:
             enemy->radius = 12.0f;
             enemy->speed = 220.0f;
-            enemy->hoverY = 160.0f;
+            enemy->health = 1;
+            enemy->points = 15;
             break;
 
         case ENEMY_ZIGZAG:
             enemy->radius = 16.0f;
             enemy->speed = 140.0f;
-            enemy->hoverY = 130.0f;
+            enemy->health = 2;
+            enemy->points = 30;
             break;
 
         case ENEMY_BASIC:
         default:
             enemy->radius = 20.0f;
             enemy->speed = 100.0f;
-            enemy->hoverY = 110.0f;
+            enemy->health = 1;
+            enemy->points = 10;
             break;
     }
+    enemy->maxHealth = enemy->health;
 
-    int margin = (int)enemy->radius;
-    enemy->x = (float)GetRandomValue(margin, screenWidth - margin);
+    int lowestHoverY = (int)enemy->radius + 10;
+    int highestHoverY = screenHeight / 2;
+    if (highestHoverY < lowestHoverY) {
+        highestHoverY = lowestHoverY;
+    }
+    enemy->hoverY = (float)GetRandomValue(lowestHoverY, highestHoverY);
+
+    if (enemy->movement == ENEMY_PASSBY) {
+        bool enterFromLeft = GetRandomValue(0, 1) == 0;
+        enemy->x = enterFromLeft ? -enemy->radius : screenWidth + enemy->radius;
+        enemy->y = (float)GetRandomValue(
+            (int)enemy->radius,
+            screenHeight - (int)enemy->radius
+        );
+        enemy->direction = enterFromLeft ? 1 : -1;
+        enemy->speed += 100.0f;
+    } else {
+        int margin = (int)enemy->radius;
+        enemy->x = (float)GetRandomValue(margin, screenWidth - margin);
+        enemy->y = -enemy->radius;
+    }
+
     enemy->startX = enemy->x;
 
     // Put the new enemy at the front of the linked list.
@@ -91,19 +145,14 @@ static void spawnEnemy(EnemyType type, int screenWidth) {
     enemies = enemy;
 }
 
-void spawner(float *spawnTimer, float spawnInterval,
-             float deltaTime, int screenWidth) {
-    *spawnTimer += deltaTime;
-
-    if (*spawnTimer >= spawnInterval) {
-        EnemyType type = (EnemyType)GetRandomValue(0, 2);
-        spawnEnemy(type, screenWidth);
-        *spawnTimer -= spawnInterval;
-    }
+void spawnRandomEnemy(int screenWidth, int screenHeight) {
+    EnemyType type = (EnemyType)GetRandomValue(0, 2);
+    spawnEnemy(type, screenWidth, screenHeight);
 }
 
 bool updateEnemies(float deltaTime, int screenWidth, int screenHeight,
-                   float playerX, float playerY, float playerRadius) {
+                   float playerX, float playerY, float playerRadius,
+                   int *score, int *enemiesKilled, int *coinsCollected) {
     bool playerWasHit = false;
     Enemy **enemyLink = &enemies;
 
@@ -111,64 +160,52 @@ bool updateEnemies(float deltaTime, int screenWidth, int screenHeight,
         Enemy *enemy = *enemyLink;
         enemy->age += deltaTime;
 
-        if (enemy->y < enemy->hoverY) {
-            // Descend until reaching the hover height.
+        if (enemy->movement == ENEMY_NORMAL) {
             enemy->y += enemy->speed * deltaTime;
-
-            if (enemy->y > enemy->hoverY) {
-                enemy->y = enemy->hoverY;
-            }
-        } else {
-            // Hover side to side. Each type uses a different width and pace.
-            float amplitude = 30.0f;
-            float frequency = 1.0f;
-
-            switch (enemy->type) {
-                case ENEMY_FAST:
-                    amplitude = 70.0f;
-                    frequency = 1.8f;
-                    break;
-
-                case ENEMY_ZIGZAG:
-                    amplitude = 100.0f;
-                    frequency = 1.2f;
-                    break;
-
-                case ENEMY_BASIC:
-                default:
-                    amplitude = 30.0f;
-                    frequency = 0.8f;
-                    break;
+        } else if (enemy->movement == ENEMY_HOVER) {
+            // Descend to the assigned height, then stay there and sway.
+            if (enemy->y < enemy->hoverY) {
+                enemy->y += enemy->speed * deltaTime;
+                if (enemy->y > enemy->hoverY) {
+                    enemy->y = enemy->hoverY;
+                }
             }
 
-            enemy->x = enemy->startX
-                     + sinf(enemy->age * frequency) * amplitude;
-
-            if (enemy->x < enemy->radius) {
-                enemy->x = enemy->radius;
-            }
-            if (enemy->x > screenWidth - enemy->radius) {
-                enemy->x = screenWidth - enemy->radius;
-            }
-
-            // Fire one aimed projectile every 1.3 seconds.
-            enemy->fireTimer += deltaTime;
-            if (enemy->fireTimer >= 1.3f) {
-                addEnemyProjectile(
-                    enemy->x,
-                    enemy->y + enemy->radius,
-                    playerX,
-                    playerY
-                );
-                enemy->fireTimer -= 1.3f;
-            }
+            enemy->x = Clamp(
+                enemy->startX + sinf(enemy->age * HOVER_SPEED) * HOVER_DISTANCE,
+                enemy->radius,
+                screenWidth - enemy->radius
+            );
+        } else if (enemy->movement == ENEMY_PASSBY) {
+            enemy->x += enemy->speed * enemy->direction * deltaTime;
         }
 
-         if (consumeBulletAt(enemy->x, enemy->y, enemy->radius)) {
+        // Keep the existing enemy shooting behavior for all movement modes.
+        enemy->fireTimer += deltaTime;
+        if (enemy->fireTimer >= 1.3f) {
+            addEnemyProjectile(
+                enemy->x,
+                enemy->y + enemy->radius,
+                playerX,
+                playerY
+            );
+            enemy->fireTimer -= 1.3f;
+        }
+
+        if (consumeBulletAt(enemy->x, enemy->y, enemy->radius)) {
+            enemy->health--;
+
+            if (enemy->health <= 0) {
+                if (score != NULL) *score += enemy->points;
+                if (enemiesKilled != NULL) (*enemiesKilled)++;
+                if (GetRandomValue(1, 100) <= COIN_DROP_CHANCE) {
+                    spawnCoin(enemy->x, enemy->y);
+                }
                 *enemyLink = enemy->next;
                 free(enemy);
                 continue;
-         }
+            }
+        }
 
         if (CheckCollisionCircles(
                 (Vector2){playerX, playerY}, playerRadius,
@@ -176,8 +213,14 @@ bool updateEnemies(float deltaTime, int screenWidth, int screenHeight,
             playerWasHit = true;
         }
 
-        // Remove an enemy if it goes below the window.
-        if (enemy->y - enemy->radius > screenHeight) {
+        // Remove enemies after they leave the window in their movement direction.
+        bool leftOrRight = enemy->movement == ENEMY_PASSBY &&
+            (enemy->x < -enemy->radius ||
+             enemy->x > screenWidth + enemy->radius);
+        bool belowScreen = enemy->movement != ENEMY_PASSBY &&
+            enemy->y - enemy->radius > screenHeight;
+
+        if (leftOrRight || belowScreen) {
             *enemyLink = enemy->next;
             free(enemy);
         } else {
@@ -214,6 +257,23 @@ bool updateEnemies(float deltaTime, int screenWidth, int screenHeight,
         }
     }
 
+    // Coins use a fixed-size array rather than another linked list.
+    for (int i = 0; i < MAX_COIN_DROPS; i++) {
+        Coin *coin = &coinDrops[i];
+        if (!coin->active) continue;
+
+        coin->y += COIN_FALL_SPEED * deltaTime;
+
+        if (CheckCollisionCircles(
+                (Vector2){playerX, playerY}, playerRadius,
+                (Vector2){coin->x, coin->y}, COIN_RADIUS)) {
+            coin->active = false;
+            if (coinsCollected != NULL) (*coinsCollected)++;
+        } else if (coin->y - COIN_RADIUS > screenHeight) {
+            coin->active = false;
+        }
+    }
+
     return playerWasHit;
 }
 
@@ -241,6 +301,16 @@ void drawEnemies(void) {
         DrawCircle((int)enemy->x, (int)enemy->y,
                    (int)enemy->radius, color);
 
+        int barWidth = 40;
+        int barHeight = 5;
+        int barX = (int)enemy->x - barWidth / 2;
+        int barY = (int)(enemy->y + enemy->radius + 4.0f);
+        float healthRatio = (float)enemy->health / enemy->maxHealth;
+
+        DrawRectangle(barX, barY, barWidth, barHeight, DARKGRAY);
+        DrawRectangle(barX, barY, (int)(barWidth * healthRatio),
+                      barHeight, GREEN);
+
         enemy = enemy->next;
     }
 
@@ -253,10 +323,25 @@ void drawEnemies(void) {
     }
 }
 
-void checkIfGameOver(float deltaTime, int screenWidth, int screenHeight, float player_X, float player_Y, float radius, bool *gameOver){
-    if(!*gameOver && updateEnemies(deltaTime, screenWidth, screenHeight, player_X, player_Y, radius)){
-        *gameOver = true;
+void drawCoins(void) {
+    for (int i = 0; i < MAX_COIN_DROPS; i++) {
+        if (coinDrops[i].active) {
+            DrawCircle((int)coinDrops[i].x, (int)coinDrops[i].y,
+                       (int)COIN_RADIUS, GOLD);
+        }
     }
+}
+
+int getActiveEnemyCount(void) {
+    int count = 0;
+    Enemy *enemy = enemies;
+
+    while (enemy != NULL) {
+        count++;
+        enemy = enemy->next;
+    }
+
+    return count;
 }
 
 void freeEnemies(void) {
@@ -270,5 +355,9 @@ void freeEnemies(void) {
         EnemyProjectile *next = enemyProjectiles->next;
         free(enemyProjectiles);
         enemyProjectiles = next;
+    }
+
+    for (int i = 0; i < MAX_COIN_DROPS; i++) {
+        coinDrops[i].active = false;
     }
 }
