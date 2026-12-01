@@ -1,0 +1,2 @@
+# Hashes of file build rules.
+62db129a50bfafc138094be63c0d26b5 raylib/raylib/external/glfw/src/CMakeFiles/update_mappings

@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/Althea/Downloads/Star-Defender-G3-Project-main/Star-Defender-G3-Project-main/EnemyDemo/build-ucrt64/cmake_install.cmake",
+		"C:/Users/Althea/Downloads/Star-Defender-G3-Project-main/Star-Defender-G3-Project-main/EnemyDemo/build-ucrt64/raylib/cmake_install.cmake",
+		"C:/Users/Althea/Downloads/Star-Defender-G3-Project-main/Star-Defender-G3-Project-main/EnemyDemo/build-ucrt64/raylib/raylib/cmake_install.cmake",
+		"C:/Users/Althea/Downloads/Star-Defender-G3-Project-main/Star-Defender-G3-Project-main/EnemyDemo/build-ucrt64/raylib/raylib/external/glfw/cmake_install.cmake",
+		"C:/Users/Althea/Downloads/Star-Defender-G3-Project-main/Star-Defender-G3-Project-main/EnemyDemo/build-ucrt64/raylib/raylib/external/glfw/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
