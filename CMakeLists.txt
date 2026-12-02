@@ -14,3 +14,10 @@ add_executable(StarShooter
 )
 
 target_link_libraries(StarShooter raylib)
+
+# Refresh runtime assets on every build, including image-only changes.
+add_custom_target(copy_resources ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/resources"
+            "${CMAKE_BINARY_DIR}/resources"
+)

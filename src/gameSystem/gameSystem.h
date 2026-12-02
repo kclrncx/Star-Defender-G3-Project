@@ -2,6 +2,7 @@
 #define GAME_SYSTEM_H
 
 #include <stdbool.h>
+#include "../bulletManager/bulletManager.h"
 
 #define GAME_MAX_LEVEL 50
 
@@ -20,6 +21,7 @@ typedef struct GameState {
     GamePhase phase;
     int level;
     int lives;
+    int maxLives;
     int score;
     int enemiesKilled;
     int coins;
@@ -29,10 +31,24 @@ typedef struct GameState {
     bool useArrowKeys;
     GamePhase settingsReturnPhase;
     int enemiesToSpawn;
+    int enemiesMinimum;
     int enemiesSpawned;
+    int killsAtLevelStart;
+    int scoreThreshold;
+    int bossesDefeated;
+    bool bossActive;
+    BulletSkill selectedSkill;
+    int skillLevels[3];
+    float skillActiveTimer;
+    float skillCooldownTimer;
+    float rapidFireTimer;
+    float spreadShotTimer;
+    float piercingTimer;
+    float shieldTimer;
     float spawnTimer;
     float spawnInterval;
     float damageCooldown;
+    float hitEffectTimer;
     float levelClearTimer;
 } GameState;
 
