@@ -6,11 +6,15 @@
 #define GAME_MAX_LEVEL 50
 
 typedef enum GamePhase {
+    GAME_MENU,
+    GAME_SETTINGS,
     GAME_PLAYING,
+    GAME_PAUSED,
     GAME_LEVEL_CLEAR,
     GAME_OVER,
     GAME_COMPLETE
 } GamePhase;
+typedef enum GameMode { MODE_EASY, MODE_NORMAL, MODE_HARD, MODE_NIGHTMARE } GameMode;
 
 typedef struct GameState {
     GamePhase phase;
@@ -20,6 +24,10 @@ typedef struct GameState {
     int enemiesKilled;
     int coins;
     int highScore;
+    int storedCoins;
+    GameMode mode;
+    bool useArrowKeys;
+    GamePhase settingsReturnPhase;
     int enemiesToSpawn;
     int enemiesSpawned;
     float spawnTimer;
@@ -34,5 +42,8 @@ void gameSystemUpdate(GameState *game, float deltaTime,
                       int screenWidth, int screenHeight,
                       float playerX, float playerY, float playerRadius);
 void gameSystemDrawHUD(const GameState *game);
+void gameSystemDrawMenu(const GameState *game);
+void gameSystemLoadStorage(GameState *game);
+void gameSystemSaveStorage(const GameState *game);
 
 #endif

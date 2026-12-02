@@ -25,6 +25,10 @@ void addBullet(float x, float y) {
     bullets = newBullet;
 }
 
+void fireBullet(float playerX, float playerY, float radius) {
+    addBullet(playerX, playerY - radius);
+}
+
 void autoFire(float *shootTimer, float shootInterval, float deltaTime,
               float player_X, float player_Y, float radius) {
     *shootTimer += deltaTime;
