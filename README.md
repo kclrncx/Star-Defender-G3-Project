@@ -31,3 +31,12 @@ The project followed a step-by-step development approach: requirement analysis, 
 
 ## Current state and next steps:
 The project currently has a graphical raylib interface, multiple enemy types and bosses, level progression, and saved coins and skill upgrades. The high score is kept only while the game is open.
+
+## The problem:
+A space shooter frequently creates and removes objects as bullets are fired, enemies appear or are defeated, and enemy projectiles move across the screen. The number of active objects changes during play, so the program needs a way to keep track of them and remove them safely. A fixed-size array requires a chosen capacity and careful removal logic; a linked list can grow as nodes are added, though each node also uses extra memory for its link.
+
+## The proposed solution:
+Star Defender is a single-player game written in C with raylib. It uses singly linked lists for player bullets, enemies, and enemy projectiles, allocating nodes when objects are created and unlinking and freeing them when they are removed. Temporary drops use a fixed-size array instead. The game also includes menus, difficulty settings, enemy types and bosses, levels, lives, score, coins, and power-ups.
+
+## Why this approach:
+C gives the program direct control over pointers and dynamic memory allocation. Linked lists let the game add and remove active bullets and enemies without shifting array elements, which demonstrates node creation, insertion, traversal, and deletion. Lists do require extra memory per node and must be traversed to find items. Raylib provides the game window, graphics, input, and audio support.
