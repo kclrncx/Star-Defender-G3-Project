@@ -116,6 +116,7 @@ void gameSystemStartRun(GameState *game) {
 ### Time Complexity: 0(1). The function copies a fixed three skill levels and initializes a fixed set of fields, regardless of how many enemies or bullets exist.
 ___
 
+
 >## 4.2 Player Bullet Creation
 **Description:** The player fires while holding Space, Z, or the left mouse button. A normal shot creates one bullet; when the spread-shot power-up is active, the game creates three bullets. An active bullet skill can change how bullets behave, such as homing toward enemies, chaining its effect, or redirecting after a hit.
 
@@ -163,3 +164,4 @@ static void addBullet(float x, float y, float velocityX, float velocityY,
 </details>
 
 ### Time complexity: Adding one bullet is (0)1 because the node is inserted directly at the list head. Updating, drawing, or searching all active bullets requires traversing the list, which is 0(B) for **_B_** for bullets; homing can also search the enemy list for a target.
+___
