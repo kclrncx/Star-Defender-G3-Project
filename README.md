@@ -74,9 +74,8 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 4. Set the phase to playing, the level to 1, and lives to the starting amount.
 5. Configure the first level's enemy quota, score target, and spawn interval.
 
-### Code:
 <details>
-  <summary>Show</summary>
+  <summary>Code(Click to show)</summary>
   
 ```C
 void gameSystemStartRun(GameState *game) {
@@ -116,8 +115,10 @@ void gameSystemStartRun(GameState *game) {
 ### Time Complexity: 0(1). The function copies a fixed three skill levels and initializes a fixed set of fields, regardless of how many enemies or bullets exist.
 ___
 
+<details>
+  <summary>4.2</summary>
 
->## 4.2 Player Bullet Creation
+  >## 4.2 Player Bullet Creation
 **Description:** The player fires while holding Space, Z, or the left mouse button. A normal shot creates one bullet; when the spread-shot power-up is active, the game creates three bullets. An active bullet skill can change how bullets behave, such as homing toward enemies, chaining its effect, or redirecting after a hit.
 
 **Data structure used:** Bullets are stored in a singly linked list. Each Bullet node stores its position, velocity, skill information, remaining hits, and a pointer to the next bullet. A new bullet is inserted at the front of the list, so the program does not need to search for the end.
@@ -130,9 +131,8 @@ ___
 5. Store the bullet's position, velocity, skill, and remaining hit count.
 6. Link the new node to the current bullet, then make it the new list head.
 
-### Code:
 <details>
-  <summary>Show</summary>
+  <summary>Code(Click to show)</summary>
 
   ```C
 static void addBullet(float x, float y, float velocityX, float velocityY,
@@ -165,3 +165,58 @@ static void addBullet(float x, float y, float velocityX, float velocityY,
 
 ### Time complexity: Adding one bullet is (0)1 because the node is inserted directly at the list head. Updating, drawing, or searching all active bullets requires traversing the list, which is 0(B) for **_B_** for bullets; homing can also search the enemy list for a target.
 ___
+
+</details>
+
+<details>
+  <summary>4.3</summary>
+
+>## 4.3 Bullet Movement and Off-Screen Removal
+**Description:** Each active bullet moves according to its velocity and the time since the previous frame. Homing bullets, and ricochet bullets after hitting a target, can adjust their direction toward another enemy. Bullets that leave the window are removed.
+
+**Data structure used:** The bullets are stored in a singly linked list. A pointer-to-pointer named **_link_** refers to either the head pointer or a node’s **_next_** field. This allows the function to unlink a bullet from either position without a separate case for removing the first node.
+
+### Algorithm:
+1. Start at the bullet-list head.
+2. Check whether the bullet's skill requires steering toward an enemy.
+3. Move the bullet using its velocity and the frame's elapsed time.
+4. Check whether the bullet has moved outside the window.
+5. If it has, unlink the node and free its memory; otherwise, advance to the nenxt node.
+6. Repeat until the list ends.
+
+<details>
+  <summary>Code(Click to show)</summary>
+  
+  ```C
+void updateBullets(float deltaTime) {
+    Bullet **link = &bullets;
+
+    while (*link != NULL) {
+        Bullet *bullet = *link;
+
+        if (bullet->skill == SKILL_HOMING ||
+            (bullet->skill == SKILL_RICOCHET && bullet->hasLastHit)) {
+            steerBulletToNearestEnemy(bullet, BULLET_SPEED);
+        }
+
+        bullet->x += bullet->velocityX * deltaTime;
+        bullet->y += bullet->velocityY * deltaTime;
+
+        bool outsideWindow = bullet->x < -10.0f ||
+            bullet->x > GetScreenWidth() + 10.0f ||
+            bullet->y < -10.0f ||
+            bullet->y > GetScreenHeight() + 10.0f;
+
+        if (outsideWindow) {
+            *link = bullet->next;
+            free(bullet);
+        } else {
+            link = &bullet->next;
+        }
+    }
+}
+  ```
+</details>
+
+## Time complexity: Ordinary movement and off-screen removal take O(B) for B bullets. Homing or ricochet steering can make the worst case O(B × E), where E is the number of enemies, because each steered bullet searches for an enemy.
+</details>
