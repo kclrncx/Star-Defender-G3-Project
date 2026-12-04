@@ -62,7 +62,10 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 
 # Features in Detail with Code and Algorithm
 
->## 4.1 Start a Game Run
+<details>
+  <summary>4.1(Click to show)</summary>
+
+  >## 4.1 Start a Game Run
 **Description:** When a new run starts, the game initializes its gameplay state at level 1 with three lives. It resets run-specific values while retaining settings and progress intended to carry between runs, such as difficulty, control preference, purchased skill levels, and stored coins
 
 **Data structure used:** The **_GameState_** struct stores the level, lives, score, difficulty, settings, skill levels, and progression data. The three skill levels are stored in a fixed-size array. This initialization function does not manipulate the bullet or enemy linked lists; the main application clears those before starting a new run.
@@ -114,9 +117,10 @@ void gameSystemStartRun(GameState *game) {
 
 ### Time Complexity: 0(1). The function copies a fixed three skill levels and initializes a fixed set of fields, regardless of how many enemies or bullets exist.
 ___
-
+</details>
 <details>
-  <summary>4.2</summary>
+
+  <summary>4.2(Click to show)</summary>
 
   >## 4.2 Player Bullet Creation
 **Description:** The player fires while holding Space, Z, or the left mouse button. A normal shot creates one bullet; when the spread-shot power-up is active, the game creates three bullets. An active bullet skill can change how bullets behave, such as homing toward enemies, chaining its effect, or redirecting after a hit.
@@ -167,9 +171,9 @@ static void addBullet(float x, float y, float velocityX, float velocityY,
 ___
 
 </details>
-
 <details>
-  <summary>4.3</summary>
+  
+  <summary>4.3(Click to show)</summary>
 
 >## 4.3 Bullet Movement and Off-Screen Removal
 **Description:** Each active bullet moves according to its velocity and the time since the previous frame. Homing bullets, and ricochet bullets after hitting a target, can adjust their direction toward another enemy. Bullets that leave the window are removed.
@@ -220,3 +224,4 @@ void updateBullets(float deltaTime) {
 
 ## Time complexity: Ordinary movement and off-screen removal take O(B) for B bullets. Homing or ricochet steering can make the worst case O(B × E), where E is the number of enemies, because each steered bullet searches for an enemy.
 </details>
+___
