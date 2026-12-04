@@ -59,3 +59,19 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 |Version control|Git and Github|How the group shared and tracked the code|
 |IDE/editor|Vim, Visual Studio and Code::Blocks|Group members used different editors. Vim was chosen for its speed and responsiveness; Visual Studio and Code::Blocks were also used for editing, building, or debugging the program.|
 |Testing|Manual test cases|Each feature was play-tested on its own, then the whole game flow was tested from start to ending.|
+
+# Features in Detail with Code and Algorithm
+
+## 4.1 Start a Game Run
+**Description:** When a new run starts, the game initializes its gameplay state at level 1 with three lives. It resets run-specific values while retaining settings and progress intended to carry between runs, such as difficulty, control preference, purchased skill levels, and stored coins
+
+**Data structure used:** The **_GameState_** struct stores the level, lives, score, difficulty, settings, skill levels, and progression data. The three skill levels are stored in a fixed-size array. This initialization function does not manipulate the bullet or enemy linked lists; the main application clears those before starting a new run.
+
+### Algorithm:
+1. Save values that should carry over between runs.
+2. Reset the game-state structure.
+3. Restore the saved values.
+4. Set the phase to playing, the level to 1, and lives to the starting amount.
+5. Configure the first level's enemy quota, score target, and spawn interval.
+
+### Code:
