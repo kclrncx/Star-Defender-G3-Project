@@ -62,7 +62,7 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 
 # Features in Detail with Code and Algorithm
 
-## 4.1 Start a Game Run
+>## 4.1 Start a Game Run
 **Description:** When a new run starts, the game initializes its gameplay state at level 1 with three lives. It resets run-specific values while retaining settings and progress intended to carry between runs, such as difficulty, control preference, purchased skill levels, and stored coins
 
 **Data structure used:** The **_GameState_** struct stores the level, lives, score, difficulty, settings, skill levels, and progression data. The three skill levels are stored in a fixed-size array. This initialization function does not manipulate the bullet or enemy linked lists; the main application clears those before starting a new run.
@@ -75,3 +75,91 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 5. Configure the first level's enemy quota, score target, and spawn interval.
 
 ### Code:
+<details>
+  <summary>Show</summary>
+  
+```C
+void gameSystemStartRun(GameState *game) {
+    int savedHighScore = game->highScore;
+    int savedCoins = game->storedCoins;
+    GameMode savedMode = game->mode;
+    bool savedControls = game->useArrowKeys;
+    BulletSkill savedSkill = game->selectedSkill;
+    int savedSkillLevels[3];
+
+    for (int i = 0; i < 3; i++) {
+        savedSkillLevels[i] = game->skillLevels[i];
+    }
+
+    *game = (GameState){0};
+
+    game->highScore = savedHighScore;
+    game->storedCoins = savedCoins;
+    game->mode = savedMode;
+    game->useArrowKeys = savedControls;
+    game->selectedSkill = savedSkill;
+
+    for (int i = 0; i < 3; i++) {
+        game->skillLevels[i] = savedSkillLevels[i];
+    }
+
+    game->phase = GAME_PLAYING;
+    game->level = 1;
+    game->lives = STARTING_LIVES;
+    game->maxLives = STARTING_LIVES;
+
+    configureLevel(game);
+}
+```
+</details>
+
+### Time Complexity: 0(1). The function copies a fixed three skill levels and initializes a fixed set of fields, regardless of how many enemies or bullets exist.
+___
+
+>## 4.2 Player Bullet Creation
+**Description:** The player fires while holding Space, Z, or the left mouse button. A normal shot creates one bullet; when the spread-shot power-up is active, the game creates three bullets. An active bullet skill can change how bullets behave, such as homing toward enemies, chaining its effect, or redirecting after a hit.
+
+**Data structure used:** Bullets are stored in a singly linked list. Each Bullet node stores its position, velocity, skill information, remaining hits, and a pointer to the next bullet. A new bullet is inserted at the front of the list, so the program does not need to search for the end.
+
+### Algorithm:
+1. Check whether the player is firing.
+2. Read the selected skill and any active power-up.
+3. Set the bullet's starting position and velocity. A spread shot makes three bullets with different horizontal velocities.
+4. Allocates a **_Bullet_** node. If allocation fails, skip the bullet.
+5. Store the bullet's position, velocity, skill, and remaining hit count.
+6. Link the new node to the current bullet, then make it the new list head.
+
+### Code:
+<details>
+  <summary>Show</summary>
+
+  ```C
+static void addBullet(float x, float y, float velocityX, float velocityY,
+                      BulletSkill skill, int skillLevel, bool piercing) {
+    Bullet *bullet = malloc(sizeof *bullet);
+    if (bullet == NULL) return;
+
+    bullet->x = x;
+    bullet->y = y;
+    bullet->velocityX = velocityX;
+    bullet->velocityY = velocityY;
+    bullet->lastHitTarget = NULL;
+    bullet->skill = skill;
+    bullet->skillLevel = skillLevel;
+    bullet->hasLastHit = false;
+    bullet->hitsRemaining = piercing ? 3 : 1;
+
+    if (skill == SKILL_STATIC) {
+        bullet->hitsRemaining = 2 + skillLevel;
+    }
+    if (skill == SKILL_RICOCHET) {
+        bullet->hitsRemaining = 3 + skillLevel;
+    }
+
+    bullet->next = bullets;
+    bullets = bullet;
+}
+```
+</details>
+
+### Time complexity: Adding one bullet is (0)1 because the node is inserted directly at the list head. Updating, drawing, or searching all active bullets requires traversing the list, which is 0(B) for **_B_** for bullets; homing can also search the enemy list for a target.
