@@ -40,3 +40,9 @@ Star Defender is a single-player game written in C with raylib. It uses singly l
 
 ## Why this approach:
 C gives the program direct control over pointers and dynamic memory allocation. Linked lists let the game add and remove active bullets and enemies without shifting array elements, which demonstrates node creation, insertion, traversal, and deletion. Lists do require extra memory per node and must be traversed to find items. Raylib provides the game window, graphics, input, and audio support.
+
+### Objectives of the project:
+1. Build a working space shooter game in C that uses linked list to managed game elements.
+2. Apply linked list operations(node creation, insertion, traversal and deletion), in real game features such as shooting and enemy generation.
+3. Provide complete gameplay: score tracking, level scaling, a three-lives system, and wind and lose endings with rewards.
+4. Practice team work by dividing the system into features that each member that develop and test.
