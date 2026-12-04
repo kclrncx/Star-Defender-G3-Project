@@ -7,9 +7,9 @@
 #include <stdio.h>
 
 #define STARTING_LIVES 3
-#define STARTING_ENEMIES 5
+#define STARTING_ENEMIES 9
 #define PLAYER_HIT_COOLDOWN 1.0f
-#define LEVEL_CLEAR_PAUSE 2.0f
+#define LEVEL_CLEAR_PAUSE 1.5f
 
 static void configureLevel(GameState *game) {
     int difficulty = (int)game->mode;
