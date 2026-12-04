@@ -12,3 +12,10 @@ A space shooter game made entirely by C. It uses 'Linked List' data structure to
 |W,S,A,D/Arrow Keys|Controls the spaceship|
 |Space|Shoots|
 |Shift|Activate Skill|
+
+### Preview:
+##### Main Menu:
+<img src= "https://kclrncx.github.io/ARK/images/main-menu.png" alt= "main menu" width= "500">
+
+##### Game:
+<img src= "https://kclrncx.github.io/ARK/images/gameplay.png" alt= "main menu" width = "500">
