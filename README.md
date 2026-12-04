@@ -2,7 +2,7 @@
 A space shooter game made entirely by C. It uses 'Linked List' data structure to handle some of the games' elements.
 
 ## How to Build and Run:
-1. You must first install **_CMake_** [link:](https://cmake.org/download/).
+1. You must first install [**_CMake_**](https://cmake.org/download/).
 2. After you've installed it, run **_compile.cmd_**.
 3. **_compile.cmd_** automatically runs the program.
 
