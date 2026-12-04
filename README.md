@@ -46,3 +46,16 @@ C gives the program direct control over pointers and dynamic memory allocation. 
 2. Apply linked list operations(node creation, insertion, traversal and deletion), in real game features such as shooting and enemy generation.
 3. Provide complete gameplay: score tracking, level scaling, a three-lives system, and wind and lose endings with rewards.
 4. Practice team work by dividing the system into features that each member that develop and test.
+
+# Technical Tools
+|Category|Tool used|Purpose/reason for choosing it|
+|-----|-----|-----|
+|Programming Language|C|Used for the game logic, structs, pointers, and dynamic memory management. C11 is the standard set in the project's CMake configuration.
+|Graphics, input, and audio|raylib; **_raymath_**|raylib provides the window, drawing, keyboard/,mouse input, textures, sound, and music. **_raymath_** supplies vector and math helpers|
+|Build system|Cmake|Configures the Star Defender executable and copies the runtime resources into the build directory|
+|Data structures|Singly linked lists and fixed size arrays|Linked lists manage player bullets, enemies, and enemy projectiles. A fixed-size array stores drops; other game data uses structs and ordinary arrays.|
+|Data storage|Memory and a text save file|Active gameplay objects and run state are held in memory. The game saves stored coins and skill upgrades in starsave/star_defender_save.txt; the high score is not saved between launches.|
+|C standard libraries|**stdlib.h**, **stdio.h**, **math.h**, **stdbool.h**|Used for allocation, file operations, math functions, and Boolean values. Include only headers actually used in your final code.|
+|Version control|Git and Github|How the group shared and tracked the code|
+|IDE/editor|Vim, Visual Studio and Code::Blocks|Group members used different editors. Vim was chosen for its speed and responsiveness; Visual Studio and Code::Blocks were also used for editing, building, or debugging the program.|
+|Testing|Manual test cases|Each feature was play-tested on its own, then the whole game flow was tested from start to ending.|
