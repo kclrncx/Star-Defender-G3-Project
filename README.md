@@ -11,7 +11,7 @@ A space shooter game made entirely by C. It uses 'Linked List' data structure to
 |Keys|What it does|
 |-|-|
 |W,S,A,D/Arrow Keys|Controls the spaceship|
-|Space|Shoots|
+|Space/Z/Left Mouse|Shoots(You can hold it or spam)|
 |Shift|Activate Skill|
 
 ### Preview:
